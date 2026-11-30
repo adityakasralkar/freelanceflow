@@ -12,7 +12,8 @@ const milestoneSchema = z.object({
   title: z.string().min(1),
   description: z.string().optional(),
   due_date: z.string(),
-  amount: z.number().positive(),
+  // The milestone form sends the amount as text, e.g. "25000".
+  amount: z.coerce.number(),
 });
 
 async function getByProject(req, res, next) {
