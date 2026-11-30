@@ -1,14 +1,15 @@
-# CI: on every push, test, build and security-scan FreelanceFlow, then report
-# the result to the AIDevOps monitoring server. A failed check blocks the
-# push from being deployed and is reported to AIDevOps as CRITICAL.
+# CI: when a pull request is opened or updated, test, build and security-scan
+# FreelanceFlow, then report the result to the AIDevOps monitoring server. A
+# failed check blocks the pull request from being merged and is reported to
+# AIDevOps as CRITICAL.
 #
 # Runs on a self-hosted runner (label "aidevops") on the machine where
-# AIDevOps runs, so the report can reach it. Triggered only by pushes from
-# people with write access, never by pull requests from forks.
+# AIDevOps runs, so the report can reach it. Pull requests from forks are
+# skipped, so code from outside the repository never runs on that machine.
 name: CI
 
 on:
-  push:
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -20,6 +21,7 @@ concurrency:
 
 jobs:
   checks:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, aidevops]
     timeout-minutes: 20
     env:
@@ -90,5 +92,10 @@ jobs:
           AIDEVOPS_URL: ${{ secrets.AIDEVOPS_URL }}
           AIDEVOPS_API_KEY: ${{ secrets.AIDEVOPS_API_KEY }}
           STEPS_JSON: ${{ toJSON(steps) }}
-          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          # On a pull request, report the branch and commit being reviewed,
+          # not the temporary merge commit GitHub tests.
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          COMMIT_MESSAGE: ${{ github.event.pull_request.title || github.event.head_commit.message }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: node .github/scripts/report-to-aidevops.js

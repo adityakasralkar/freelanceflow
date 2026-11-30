@@ -65,9 +65,9 @@ async function main() {
     .map(([id]) => ({ id, ...(STEPS[id] || { name: id, severity: 'CRITICAL' }) }));
 
   const env = process.env;
-  const sha = env.GITHUB_SHA || '';
+  const sha = env.COMMIT_SHA || env.GITHUB_SHA || '';
   const short = sha.slice(0, 7);
-  const branch = env.GITHUB_REF_NAME || '';
+  const branch = env.BRANCH || env.GITHUB_REF_NAME || '';
   const runUrl = `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`;
   const attributes = {
     'ci.pipeline': env.GITHUB_WORKFLOW || 'CI',
@@ -78,7 +78,9 @@ async function main() {
     'vcs.commit.sha': sha,
     'vcs.commit.author': env.GITHUB_ACTOR || '',
     'vcs.commit.message': (env.COMMIT_MESSAGE || '').split('\n')[0].slice(0, 200),
+    'ci.trigger': env.GITHUB_EVENT_NAME || '',
   };
+  if (env.PR_NUMBER) attributes['vcs.pull_request'] = env.PR_NUMBER;
 
   const logs = failed.length
     ? failed.map((step) => {
