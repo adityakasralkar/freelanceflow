@@ -72,6 +72,13 @@ jobs:
           set -o pipefail
           (cd client && npm run build) 2>&1 | tee "$CI_LOG_DIR/client_build.log"
 
+      - name: Docker build
+        id: docker_build
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          docker build --progress=plain -t freelanceflow-server:ci server 2>&1 | tee "$CI_LOG_DIR/docker_build.log"
+
       - name: "Security: secret scan"
         id: secret_scan
         if: ${{ !cancelled() }}

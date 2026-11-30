@@ -20,6 +20,7 @@ const STEPS = {
   client_lint: { name: 'Client lint', severity: 'ERROR' },
   client_tests: { name: 'Client tests', severity: 'CRITICAL' },
   client_build: { name: 'Client build', severity: 'CRITICAL' },
+  docker_build: { name: 'Docker build', severity: 'CRITICAL' },
   secret_scan: { name: 'Security: secret scan', severity: 'CRITICAL' },
   dependency_audit: { name: 'Security: vulnerable dependencies', severity: 'CRITICAL' },
 };
