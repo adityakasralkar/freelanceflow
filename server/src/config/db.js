@@ -20,6 +20,7 @@ async function testConnection() {
   }
 }
 
-testConnection();
+// Tests mock the database, so there is nothing to connect to there.
+if (process.env.NODE_ENV !== 'test') testConnection();
 
 module.exports = { pool, query };
